@@ -64,7 +64,8 @@ jobs:
         run: uv run alembic upgrade head
         env:
           PYTHONPATH: src
-          #think about workers quantity
+
+      #think about workers quantity
       - name: Run unit tests
         run: uv run pytest
 
