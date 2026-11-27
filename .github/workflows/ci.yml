@@ -62,7 +62,7 @@ jobs:
 
       #think about workers quantity
       - name: Run unit tests
-        run: uv run pytest
+        run: uv run pytest --duration=10
 
         #evidence
       - name: List databases
