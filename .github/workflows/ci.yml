@@ -30,13 +30,6 @@ jobs:
         ports:
           - 5432:5432
 
-      #spin up container based on Redis
-      redis:
-        image: redis:7
-        ports:
-          - 6379:6379
-
-
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -61,7 +54,9 @@ jobs:
           EOF
 
       - name: Apply migrations
-        run: uv run alembic upgrade head
+        run: |
+          uv run alembic upgrade head
+          uv run alembic check
         env:
           PYTHONPATH: src
 
