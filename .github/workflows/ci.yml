@@ -64,6 +64,13 @@ jobs:
       - name: Run unit tests
         run: uv run pytest
 
+        #evidence
+      - name: List databases
+        if: always()
+        env:
+          PGPASSWORD: ${{ secrets.DB_PASS }}
+        run: psql -h localhost -U postgres -d flytwo_test -At -c "select datname from pg_database where datname like 'flytwo%' order by 1"
+
       - name: Dependency scan (Trivy)
         uses: aquasecurity/trivy-action@v0.36.0
         with:
