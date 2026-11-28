@@ -50,6 +50,7 @@ dev = [
     "pytest-mock",
     "fakeredis",
     "aiosqlite",
+    "pytest-cov>=7.1.0",
 ]
 
 [build-system]
@@ -60,12 +61,20 @@ build-backend = "hatchling.build"
 packages = ["src/client"]
 
 [tool.pytest.ini_options]
+addopts = "--cov=mypackage --cov-report=term-missing --cov-report=xml"
 asyncio_default_fixture_loop_scope = "session"
 asyncio_default_test_loop_scope = "session"
 asyncio_mode = "auto"
 env_override_existing_values = 1
 env_files = ["tests/.env"]
 pythonpath = ["src"]
+
+[tool.coverage.run]
+branch = true
+omit = ["tests/*"]
+
+[tool.coverage.report]
+fail_under = 90
 
 [tool.ruff]
 line-length = 120

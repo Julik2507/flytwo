@@ -96,4 +96,5 @@ jobs:
           name: reports
           path: |
             trivy-report.txt
+            coverage.xml
           if-no-files-found: ignore
