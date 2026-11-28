@@ -1,5 +1,4 @@
 import asyncio
-import re
 from datetime import date, datetime
 
 from sqlalchemy import JSON, BigInteger, Boolean, DateTime, ForeignKey, String, UniqueConstraint, text
@@ -85,9 +84,7 @@ connection_string = (
 
 # asyncpg connections are bound to the event loop that opened them, and pytest runs every test in its own loop,
 # so a connection pool can't be shared between tests. Disable pooling for the dedicated test database.
-# a dedicated test database is named '<name>_test', or '<name>_test_gw0', '<name>_test_gw1', ... under pytest-xdist
-TEST_DB_PATTERN = re.compile(r'_test(_gw\d+)?$')
-IS_TEST_DB = bool(DB_NAME) and TEST_DB_PATTERN.search(DB_NAME) is not None
+IS_TEST_DB = bool(DB_NAME) and DB_NAME.endswith('_test')
 
 async_engine = create_async_engine(
     connection_string,
