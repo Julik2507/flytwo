@@ -19,6 +19,7 @@ jobs:
       DB_PASS: ${{ secrets.DB_PASS }}
       DB_NAME: flytwo_test
       DB_PORT: 5432
+      HAS_SONAR_TOKEN: ${{ secrets.SONAR_TOKEN != '' }}
 
     services:
       postgres:
@@ -40,6 +41,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # SonarQube needs full git history to tell "new code" from old
 
       - name: Install uv
         uses: astral-sh/setup-uv@v5
@@ -69,13 +72,6 @@ jobs:
       - name: Run unit tests
         run: uv run pytest --durations=10
 
-        #evidence
-      - name: List databases
-        if: always()
-        env:
-          PGPASSWORD: ${{ secrets.DB_PASS }}
-        run: psql -h localhost -U postgres -d flytwo_test -At -c "select datname from pg_database where datname like 'flytwo%' order by 1"
-
       - name: Dependency scan (Trivy)
         uses: aquasecurity/trivy-action@v0.36.0
         with:
@@ -87,6 +83,23 @@ jobs:
           format: table
           output: trivy-report.txt
           exit-code: '0'
+
+      #Note that it depends on coverage.xml!
+      # Static analysis (bugs, vulnerabilities, hardcoded secrets, code smells) + coverage upload.
+      # settings: sonar-project.properties=
+      # Per-repo values (fork and upstream each set their own):
+      #   secret   SONAR_TOKEN
+      #   variable SONAR_ORGANIZATION, SONAR_PROJECT_KEY   (Settings > Secrets and variables > Actions > Variables)
+      #make use of the line below in a production: add  -Dsonar.qualitygate.wait=true  to args (job fails if Quality Gate fails)
+      - name: SonarQube Cloud scan
+        if: env.HAS_SONAR_TOKEN == 'true'  # skipped (not failed) when no token, e.g. PR from a fork
+        uses: SonarSource/sonarqube-scan-action@v8.5.1
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        with:
+          args: >
+            -Dsonar.organization=${{ vars.SONAR_ORGANIZATION }}
+            -Dsonar.projectKey=${{ vars.SONAR_PROJECT_KEY }}
 
       #This stage behaves similar to post action
       - name: Upload reports

@@ -71,6 +71,7 @@ pythonpath = ["src"]
 
 [tool.coverage.run]
 branch = true
+relative_files = true  # coverage.xml paths relative to the repo root (src/...), needed for SonarQube
 omit = ["tests/*"]
 
 [tool.coverage.report]
