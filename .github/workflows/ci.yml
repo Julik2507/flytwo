@@ -10,8 +10,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-
-    #spin up container based on Postgres
+    
     env:
       DB_HOST: localhost
       DB_USER: postgres
