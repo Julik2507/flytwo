@@ -4,7 +4,6 @@ from datetime import date, datetime
 from sqlalchemy import JSON, BigInteger, Boolean, DateTime, ForeignKey, String, UniqueConstraint, text
 from sqlalchemy.ext.asyncio import AsyncAttrs, async_sessionmaker, create_async_engine
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
-from sqlalchemy.pool import NullPool
 
 from conf import DB_HOST, DB_NAME, DB_PASS, DB_PORT, DB_USER
 from logs import logger
@@ -80,10 +79,6 @@ connection_string = (
     if DB_PORT
     else 'sqlite+aiosqlite:///:memory:'  # for pytest
 )
-
-
-# asyncpg connections are bound to the event loop that opened them, and pytest runs every test in its own loop,
-# so a connection pool can't be shared between tests. Disable pooling for the dedicated test database.
 async_engine = create_async_engine(connection_string, pool_pre_ping=True, echo=ALCHEMY_ECHO)
 
 ASession = async_sessionmaker(
