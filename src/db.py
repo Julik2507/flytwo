@@ -84,14 +84,16 @@ connection_string = (
 
 # asyncpg connections are bound to the event loop that opened them, and pytest runs every test in its own loop,
 # so a connection pool can't be shared between tests. Disable pooling for the dedicated test database.
-IS_TEST_DB = bool(DB_NAME) and DB_NAME.endswith('_test')
+async_engine = create_async_engine(connection_string, pool_pre_ping=True, echo=ALCHEMY_ECHO)
 
-async_engine = create_async_engine(
-    connection_string,
-    pool_pre_ping=True,
-    echo=ALCHEMY_ECHO,
-    **({'poolclass': NullPool} if IS_TEST_DB else {}),
-)
+# IS_TEST_DB = bool(DB_NAME) and DB_NAME.endswith('_test')
+
+# async_engine = create_async_engine(
+#     connection_string,
+#     pool_pre_ping=True,
+#     echo=ALCHEMY_ECHO,
+#     **({'poolclass': NullPool} if IS_TEST_DB else {}),
+# )
 ASession = async_sessionmaker(
     bind=async_engine,
     expire_on_commit=False,
