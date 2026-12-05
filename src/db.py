@@ -86,14 +86,6 @@ connection_string = (
 # so a connection pool can't be shared between tests. Disable pooling for the dedicated test database.
 async_engine = create_async_engine(connection_string, pool_pre_ping=True, echo=ALCHEMY_ECHO)
 
-# IS_TEST_DB = bool(DB_NAME) and DB_NAME.endswith('_test')
-
-# async_engine = create_async_engine(
-#     connection_string,
-#     pool_pre_ping=True,
-#     echo=ALCHEMY_ECHO,
-#     **({'poolclass': NullPool} if IS_TEST_DB else {}),
-# )
 ASession = async_sessionmaker(
     bind=async_engine,
     expire_on_commit=False,
