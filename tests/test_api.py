@@ -6,6 +6,8 @@ from fastapi.testclient import TestClient
 from api.api import app
 from db import Chat, Direction
 
+import pytest
+from httpx import ASGITransport, AsyncClient
 
 @pytest.fixture
 async def seed_data(session):
@@ -19,26 +21,24 @@ async def seed_data(session):
     session.add_all([direction1, direction2])
     await session.commit()
 
-
 @pytest.mark.asyncio
 async def test_directions_endpoint(session, seed_data, monkeypatch, redis_mock, redis_fake):
-    """
-    Test the `/directions` endpoint to ensure it returns directions that belong to the authorized user.
-    """
-    client = TestClient(app)
     await redis_fake.set('otp:123', 'valid_otp')
 
-    # Obtain a token
-    response = client.post('/auth/token', data={'username': '123', 'password': 'valid_otp'})
-    assert response.status_code == 200
-    token = response.json()['access_token']
+    async with AsyncClient(transport=ASGITransport(app=app), base_url='http://test') as client:
+        response = await client.post(
+            '/auth/token', data={'username': '123', 'password': 'valid_otp'}
+        )
+        assert response.status_code == 200
+        token = response.json()['access_token']
 
-    # Test the /directions endpoint
-    response = client.get('/directions', headers={'Authorization': f'Bearer {token}'})
-    assert response.status_code == 200
+        response = await client.get(
+            '/directions', headers={'Authorization': f'Bearer {token}'}
+        )
+        assert response.status_code == 200
+
     directions = response.json()
     assert len(directions) == 1
-
     direction = directions[0]
     assert direction['src'] == 'LAX'
     assert direction['dst'] == 'JFK'
