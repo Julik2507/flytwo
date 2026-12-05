@@ -67,7 +67,7 @@ jobs:
         with:
           scan-type: fs
           scan-ref: uv.lock
-          scanners: vuln, secret
+          scanners: vuln,secret
           severity: CRITICAL,HIGH
           ignore-unfixed: true
           format: table
