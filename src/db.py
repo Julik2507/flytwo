@@ -79,9 +79,8 @@ connection_string = (
     if DB_PORT
     else 'sqlite+aiosqlite:///:memory:'  # for pytest
 )
-
-
 async_engine = create_async_engine(connection_string, pool_pre_ping=True, echo=ALCHEMY_ECHO)
+
 ASession = async_sessionmaker(
     bind=async_engine,
     expire_on_commit=False,

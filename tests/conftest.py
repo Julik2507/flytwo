@@ -10,11 +10,14 @@ from db import ASession, Base, async_engine
 @pytest.fixture(autouse=True)
 async def setup_test_db():
     """
-    Fixture to create database schema at the beginning of the test session.
-    Ensures all tables are created before any tests run.
+    Create the database schema before every test and drop it afterwards.
+
+    Must stay autouse: the seed fixtures insert rows with fixed primary keys (id=1, ...), so without the
+    drop_all after each test the rows leak into the next one and fail with UniqueViolationError on Postgres.
     """
-    if not async_engine.url.get_backend_name() == 'sqlite':
-        raise RuntimeError('Use SQLite backend to run tests')
+    # drop_all runs after every test, so never run against anything but SQLite or a dedicated *_test database
+    if async_engine.url.get_backend_name() != 'sqlite' and not (async_engine.url.database or '').endswith('_test'):
+        raise RuntimeError('Tests must run on SQLite or on a database whose name ends with "_test"')
 
     async with async_engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)

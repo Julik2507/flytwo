@@ -12,7 +12,6 @@ from url_constructor import BaseUrlConstructor
 class AirlineDispatcher:
     def __init__(self, airline_names: set[str] | None = None):
         airlines = [airline for airline in Airline.__subclasses__() if airline.active]
-
         if airline_names:
             airlines = [airline for airline in airlines if airline.name in airline_names]
 
